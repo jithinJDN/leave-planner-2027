@@ -6,41 +6,41 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#0f172a">
-    <title>Staff Leave Planner</title>
+    <title>Accounts Leave Planner 2027</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f8fafc; -webkit-tap-highlight-color: transparent; }
-        .tab-active { border-bottom: 3px solid #2563eb; color: #2563eb; font-weight: 600; }
+        .tab-active { border-bottom: 3px solid #2563eb; color: #2563eb; font-weight: 700; }
         ::-webkit-scrollbar { width: 4px; height: 4px; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
     </style>
 </head>
-<body class="text-slate-800 pb-20">
+<body class="text-slate-800 pb-24">
 
     <!-- Header -->
     <header class="bg-slate-900 text-white p-4 sticky top-0 z-20 shadow-md">
-        <div class="max-w-3xl mx-auto flex justify-between items-center">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
             <div>
-                <h1 class="text-lg font-bold tracking-tight">Staff Leave Planner</h1>
+                <h1 class="text-base sm:text-lg font-bold tracking-tight">Accounts Leave Planner 2027</h1>
                 <p class="text-xs text-slate-400" id="totalStaffSubtitle">Total Strength: 25</p>
             </div>
             <div class="text-right">
-                <span id="syncBadge" class="inline-block px-2 py-0.5 text-[11px] rounded-full bg-slate-700 text-slate-300">Not connected</span>
+                <span id="syncBadge" class="inline-block px-2.5 py-0.5 text-[11px] rounded-full bg-slate-700 text-slate-300">Not connected</span>
                 <p id="lastSyncText" class="text-[10px] text-slate-400 mt-0.5"></p>
             </div>
         </div>
     </header>
 
-    <main class="max-w-3xl mx-auto p-3 space-y-4">
+    <main class="max-w-4xl mx-auto p-3 space-y-4">
 
         <!-- Google Sheets Cloud Sync Panel -->
         <section class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200">
             <div class="flex justify-between items-center mb-2">
                 <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Google Sheets Cloud Sync</h2>
-                <button onclick="pullFromSheet()" class="text-xs text-blue-600 font-medium active:opacity-70">↻ Pull Data</button>
+                <button onclick="pullFromSheet()" class="text-xs text-blue-600 font-semibold active:opacity-70">↻ Pull Data</button>
             </div>
             <div class="flex gap-2">
-                <input type="url" id="scriptUrlInput" placeholder="Paste Google Apps Script Web App URL..." 
+                <input type="url" id="scriptUrlInput" placeholder="Paste Google Apps Script Web App URL..."
                     class="flex-1 text-xs border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:border-blue-500">
                 <button onclick="saveAndSync()" id="syncBtn"
                     class="bg-blue-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm active:bg-blue-700 whitespace-nowrap">
@@ -51,20 +51,27 @@
 
         <!-- Navigation Tabs -->
         <div class="flex bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-            <button onclick="switchTab('leaves')" id="tab-leaves" class="flex-1 py-3 text-sm text-center tab-active">Staff & Leave</button>
-            <button onclick="switchTab('manage')" id="tab-manage" class="flex-1 py-3 text-sm text-center text-slate-500">Manage Staff</button>
-            <button onclick="switchTab('summary')" id="tab-summary" class="flex-1 py-3 text-sm text-center text-slate-500">Monthly Impact</button>
+            <button onclick="switchTab('leaves')" id="tab-leaves" class="flex-1 py-3 text-xs sm:text-sm text-center tab-active">Staff & Leave</button>
+            <button onclick="switchTab('manage')" id="tab-manage" class="flex-1 py-3 text-xs sm:text-sm text-center text-slate-500">Manage Staff</button>
+            <button onclick="switchTab('summary')" id="tab-summary" class="flex-1 py-3 text-xs sm:text-sm text-center text-slate-500">Monthly Impact</button>
         </div>
 
-        <!-- TAB 1: STAFF & LEAVE ENTRY -->
+        <!-- TAB 1: STAFF & LEAVE -->
         <div id="view-leaves" class="space-y-4">
-            <!-- Add Leave Form -->
+            <!-- Add Leave Spell -->
             <section class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
-                <h3 class="text-sm font-bold text-slate-700">Apply / Schedule Leave</h3>
-                
-                <div>
-                    <label class="block text-xs font-medium text-slate-500 mb-1">Select Staff</label>
-                    <select id="staffSelect" class="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white focus:outline-none focus:border-blue-500"></select>
+                <h3 class="text-sm font-bold text-slate-700">Schedule / Add Leave Spell</h3>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-500 mb-1">Select Staff</label>
+                        <select id="staffSelect" class="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white focus:outline-none focus:border-blue-500"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-500 mb-1">Leave Note / Type (Optional)</label>
+                        <input type="text" id="leaveNote" placeholder="e.g., Annual, Casual, Furlough..."
+                            class="w-full text-sm border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:border-blue-500">
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2.5">
@@ -78,23 +85,29 @@
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-medium text-slate-500 mb-1">Leave Type / Note (Optional)</label>
-                    <input type="text" id="leaveNote" placeholder="e.g., Annual Leave, Casual, Medical..." 
-                        class="w-full text-sm border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:border-blue-500">
-                </div>
-
-                <button onclick="addLeave()" class="w-full bg-emerald-600 text-white font-semibold text-sm py-2.5 rounded-lg shadow-sm active:bg-emerald-700">
-                    + Add Leave
+                <button onclick="addLeaveSpell()" class="w-full bg-emerald-600 text-white font-semibold text-sm py-2.5 rounded-lg shadow-sm active:bg-emerald-700">
+                    + Add Leave Spell
                 </button>
             </section>
 
-            <!-- Active & Upcoming Leaves List -->
+            <!-- Staff & Leave Spells List -->
             <section class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
-                <div class="flex justify-between items-center mb-3">
-                    <h3 class="text-sm font-bold text-slate-700">Scheduled Leaves</h3>
-                    <input type="text" id="searchLeaveInput" onkeyup="renderLeaves()" placeholder="Search name..." 
-                        class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 w-36 focus:outline-none focus:border-blue-500">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                    <h3 class="text-sm font-bold text-slate-700">Staff Leave Spells (2027)</h3>
+                    <div class="flex gap-2">
+                        <select id="sectionFilterLeaves" onchange="renderLeavesView()" class="text-xs border border-slate-200 rounded-lg px-2 py-1.5 bg-white">
+                            <option value="ALL">All Sections</option>
+                            <option value="All Sections">All Sections (HQ)</option>
+                            <option value="EAS">EAS</option>
+                            <option value="Budget">Budget</option>
+                            <option value="NPF">NPF</option>
+                            <option value="Pay Accts">Pay Accts</option>
+                            <option value="Audit">Audit</option>
+                            <option value="STP">STP</option>
+                        </select>
+                        <input type="text" id="searchLeaveInput" onkeyup="renderLeavesView()" placeholder="Search name/rank..."
+                            class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 w-36 focus:outline-none focus:border-blue-500">
+                    </div>
                 </div>
                 <div id="leavesList" class="space-y-2.5"></div>
             </section>
@@ -102,19 +115,35 @@
 
         <!-- TAB 2: MANAGE STAFF (ADD / DELETE) -->
         <div id="view-manage" class="hidden space-y-4">
-            <!-- Add New Staff Form -->
             <section class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
                 <h3 class="text-sm font-bold text-slate-700">Add New Staff Member</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                     <div>
-                        <label class="block text-xs font-medium text-slate-500 mb-1">Rank / Designation</label>
-                        <input type="text" id="newStaffRank" placeholder="e.g., Cpl, Sgt, LAC..." 
-                            class="w-full text-sm border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:border-blue-500">
+                        <label class="block text-xs font-medium text-slate-500 mb-1">Service No</label>
+                        <input type="text" id="newStaffNo" placeholder="e.g., 987654 A"
+                            class="w-full text-sm border border-slate-300 rounded-lg p-2 focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-500 mb-1">Rank</label>
+                        <input type="text" id="newStaffRank" placeholder="e.g., Sgt, Cpl, LAC"
+                            class="w-full text-sm border border-slate-300 rounded-lg p-2 focus:outline-none focus:border-blue-500">
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-500 mb-1">Full Name</label>
-                        <input type="text" id="newStaffName" placeholder="Enter Name..." 
-                            class="w-full text-sm border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:border-blue-500">
+                        <input type="text" id="newStaffName" placeholder="Enter Name..."
+                            class="w-full text-sm border border-slate-300 rounded-lg p-2 focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-500 mb-1">Sub-Section</label>
+                        <select id="newStaffSection" class="w-full text-sm border border-slate-300 rounded-lg p-2 bg-white focus:outline-none focus:border-blue-500">
+                            <option value="EAS">EAS</option>
+                            <option value="Budget">Budget</option>
+                            <option value="NPF">NPF</option>
+                            <option value="Pay Accts">Pay Accts</option>
+                            <option value="Audit">Audit</option>
+                            <option value="STP">STP</option>
+                            <option value="All Sections">All Sections</option>
+                        </select>
                     </div>
                 </div>
                 <button onclick="addNewStaff()" class="w-full bg-blue-600 text-white font-semibold text-sm py-2.5 rounded-lg shadow-sm active:bg-blue-700">
@@ -122,42 +151,59 @@
                 </button>
             </section>
 
-            <!-- Existing Staff Directory -->
             <section class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
                 <div class="flex justify-between items-center mb-3">
-                    <h3 class="text-sm font-bold text-slate-700">Current Roster (<span id="rosterCount">0</span>)</h3>
-                    <input type="text" id="searchStaffInput" onkeyup="renderStaffDirectory()" placeholder="Filter staff..." 
+                    <h3 class="text-sm font-bold text-slate-700">Current Roster (<span id="rosterCount">25</span>)</h3>
+                    <input type="text" id="searchStaffInput" onkeyup="renderStaffDirectory()" placeholder="Filter staff..."
                         class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 w-36 focus:outline-none focus:border-blue-500">
                 </div>
                 <div id="staffDirectoryList" class="divide-y divide-slate-100"></div>
             </section>
         </div>
 
-        <!-- TAB 3: MONTHLY IMPACT SUMMARY -->
+        <!-- TAB 3: MONTHLY IMPACT & LEAVE PERCENTAGE -->
         <div id="view-summary" class="hidden space-y-4">
             <section class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
-                <div class="flex justify-between items-center mb-3">
-                    <h3 class="text-sm font-bold text-slate-700">Manpower Availability</h3>
-                    <input type="month" id="summaryMonth" onchange="renderSummary()" 
-                        class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-700">Monthly Leave % & Manpower Impact</h3>
+                        <p class="text-[11px] text-slate-500">High Leave Alert Threshold: ≥ 20% absence</p>
+                    </div>
+                    <select id="summaryMonthSelect" onchange="renderSummary()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-medium">
+                        <option value="01">January 2027</option>
+                        <option value="02">February 2027</option>
+                        <option value="03">March 2027</option>
+                        <option value="04">April 2027</option>
+                        <option value="05">May 2027</option>
+                        <option value="06">June 2027</option>
+                        <option value="07">July 2027</option>
+                        <option value="08">August 2027</option>
+                        <option value="09">September 2027</option>
+                        <option value="10">October 2027</option>
+                        <option value="11">November 2027</option>
+                        <option value="12">December 2027</option>
+                    </select>
                 </div>
-                
+
                 <div class="grid grid-cols-3 gap-2 text-center mb-4">
                     <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-100">
                         <p class="text-[11px] text-slate-500">Total Staff</p>
                         <p class="text-lg font-bold text-slate-800" id="statTotal">25</p>
                     </div>
                     <div class="bg-amber-50 p-2.5 rounded-lg border border-amber-100">
-                        <p class="text-[11px] text-amber-700">On Leave (Month)</p>
-                        <p class="text-lg font-bold text-amber-700" id="statOnLeave">0</p>
+                        <p class="text-[11px] text-amber-700">Peak Daily Leave %</p>
+                        <p class="text-lg font-bold text-amber-700" id="statPeakPct">0%</p>
                     </div>
-                    <div class="bg-emerald-50 p-2.5 rounded-lg border border-emerald-100">
-                        <p class="text-[11px] text-emerald-700">Peak Absence/Day</p>
-                        <p class="text-lg font-bold text-emerald-700" id="statPeak">0</p>
+                    <div id="alertStatusCard" class="bg-emerald-50 p-2.5 rounded-lg border border-emerald-100">
+                        <p class="text-[11px] text-emerald-700">Alert Status</p>
+                        <p class="text-xs font-bold text-emerald-700 mt-1" id="statAlertStatus">NORMAL</p>
                     </div>
                 </div>
 
-                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Daily Breakdown</h4>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">All Months Overview (2027)</h4>
+                <div id="allMonthsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4"></div>
+
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Selected Month Daily Leave %</h4>
                 <div id="dailyBreakdown" class="space-y-1.5 max-h-96 overflow-y-auto pr-1"></div>
             </section>
         </div>
@@ -165,60 +211,64 @@
     </main>
 
     <script>
-        // Default 25 Staff List (Used only on first load if no saved data exists)
-        const DEFAULT_STAFF = [
-            { id: 'S01', rank: 'MWO', name: 'Ramesh Kumar' },
-            { id: 'S02', rank: 'WO', name: 'Suresh Nair' },
-            { id: 'S03', rank: 'JWO', name: 'Anil Sharma' },
-            { id: 'S04', rank: 'JWO', name: 'Pradeep Menon' },
-            { id: 'S05', rank: 'Sgt', name: 'Vikram Singh' },
-            { id: 'S06', rank: 'Sgt', name: 'Rajesh Verma' },
-            { id: 'S07', rank: 'Sgt', name: 'Manoj Tiwari' },
-            { id: 'S08', rank: 'Sgt', name: 'Santhosh K' },
-            { id: 'S09', rank: 'Sgt', name: 'Deepak Yadav' },
-            { id: 'S10', rank: 'Cpl', name: 'Arun Das' },
-            { id: 'S11', rank: 'Cpl', name: 'Nitin Patil' },
-            { id: 'S12', rank: 'Cpl', name: 'Kiran Babu' },
-            { id: 'S13', rank: 'Cpl', name: 'Sandeep Joshi' },
-            { id: 'S14', rank: 'Cpl', name: 'Rahul Deshmukh' },
-            { id: 'S15', rank: 'Cpl', name: 'Ajith Kumar' },
-            { id: 'S16', rank: 'Cpl', name: 'Sumit Chauhan' },
-            { id: 'S17', rank: 'Cpl', name: 'Vinod Pillai' },
-            { id: 'S18', rank: 'Cpl', name: 'Pankaj Mishra' },
-            { id: 'S19', rank: 'LAC', name: 'Rohan Kulkarni' },
-            { id: 'S20', rank: 'LAC', name: 'Akhil Raj' },
-            { id: 'S21', rank: 'LAC', name: 'Sachin Pawar' },
-            { id: 'S22', rank: 'LAC', name: 'Vishnu Prasad' },
-            { id: 'S23', rank: 'LAC', name: 'Amitabh Roy' },
-            { id: 'S24', rank: 'LAC', name: 'Nikhil Varma' },
-            { id: 'S25', rank: 'AC', name: 'Abhishek Nair' }
+        const HIGH_PCT_THRESHOLD = 20;
+
+        // Exact 25 Staff & 2027 Leave Spells from Accounts Leave Planner 2027.xlsx
+        const INITIAL_STAFF_2027 = [
+            { id: 1, no: "25025 S", rank: "Gp Capt", name: "Arun Sharma", section: "All Sections", leaves: [] },
+            { id: 2, no: "795203 A", rank: "WO", name: "RR Singh", section: "All Sections", leaves: [["2027-01-15","2027-01-30"],["2027-04-01","2027-04-15"],["2027-08-01","2027-08-15"],["2027-12-01","2027-12-15"]] },
+            { id: 3, no: "902076 G", rank: "JWO", name: "Manoj Kumar", section: "EAS", leaves: [] },
+            { id: 4, no: "905130 R", rank: "JWO", name: "BK Singh", section: "Budget", leaves: [["2027-03-06","2027-03-24"],["2027-06-05","2027-06-23"],["2027-10-15","2027-11-10"]] },
+            { id: 5, no: "919066 B", rank: "Sgt", name: "S Aggarwal", section: "NPF", leaves: [["2027-06-14","2027-07-16"],["2027-10-25","2027-11-12"],["2027-12-20","2027-12-31"]] },
+            { id: 6, no: "935752 A", rank: "Sgt", name: "MR Prajapati", section: "NPF", leaves: [["2027-01-10","2027-01-30"],["2027-05-15","2027-06-13"],["2027-09-15","2027-10-15"]] },
+            { id: 7, no: "920215 F", rank: "Sgt", name: "Narendra Singh", section: "EAS", leaves: [["2027-02-01","2027-02-15"],["2027-05-15","2027-07-15"],["2027-10-01","2027-10-30"]] },
+            { id: 8, no: "936234 L", rank: "Sgt", name: "KR Singh", section: "EAS", leaves: [["2027-03-29","2027-04-16"],["2027-08-02","2027-08-20"],["2027-12-13","2027-12-31"]] },
+            { id: 9, no: "948982 L", rank: "Sgt", name: "Ayush Kumar", section: "EAS", leaves: [["2027-03-08","2027-03-19"],["2027-08-30","2027-09-10"],["2027-11-01","2027-11-19"]] },
+            { id: 10, no: "961447 N", rank: "Sgt", name: "Jithin MV", section: "EAS", leaves: [["2027-01-01","2027-01-30"],["2027-09-06","2027-09-30"],["2027-12-19","2027-12-31"]] },
+            { id: 11, no: "1008595 H", rank: "Cpl", name: "Ankur Kumar", section: "EAS", leaves: [["2027-04-01","2027-05-02"],["2027-07-16","2027-08-01"],["2027-10-15","2027-11-07"]] },
+            { id: 12, no: "936298 F", rank: "Sgt", name: "RK Raliya", section: "Pay Accts", leaves: [["2027-05-17","2027-06-18"],["2027-10-25","2027-11-25"]] },
+            { id: 13, no: "937697 R", rank: "Sgt", name: "Rameez Ahamed", section: "Pay Accts", leaves: [["2027-03-08","2027-03-22"],["2027-05-15","2027-06-20"],["2027-08-14","2027-09-05"]] },
+            { id: 14, no: "948204 T", rank: "Sgt", name: "Babloo Phogat", section: "Pay Accts", leaves: [["2027-03-15","2027-03-31"],["2027-06-19","2027-07-25"],["2027-09-09","2027-10-31"]] },
+            { id: 15, no: "995725 A", rank: "Cpl", name: "Aashish", section: "Pay Accts", leaves: [] },
+            { id: 16, no: "970513 R", rank: "Cpl", name: "S Chaudhary", section: "Budget", leaves: [["2027-06-04","2027-07-03"],["2027-08-28","2027-09-09"],["2027-10-25","2027-11-20"]] },
+            { id: 17, no: "1000545 H", rank: "Cpl", name: "Sahil", section: "Budget", leaves: [] },
+            { id: 18, no: "937868 H", rank: "Sgt", name: "R Bishnoi", section: "Audit", leaves: [["2027-02-15","2027-02-25"],["2027-11-20","2027-12-15"]] },
+            { id: 19, no: "1000575 L", rank: "Cpl", name: "Ankur Redhu", section: "Audit", leaves: [["2027-02-01","2027-02-05"],["2027-03-08","2027-03-25"],["2027-10-25","2027-11-19"]] },
+            { id: 20, no: "908192 H", rank: "Sgt", name: "D Chaudhary", section: "STP", leaves: [] },
+            { id: 21, no: "952155 T", rank: "LAC", name: "PM Shankar", section: "STP", leaves: [["2027-01-11","2027-01-29"],["2027-05-17","2027-05-28"],["2027-09-06","2027-09-17"]] },
+            { id: 22, no: "965717 L", rank: "Cpl", name: "SS Chandran", section: "STP", leaves: [["2027-04-05","2027-04-30"],["2027-06-06","2027-06-30"],["2027-12-20","2027-12-31"]] },
+            { id: 23, no: "", rank: "CGO", name: "Rajesh Dhabade", section: "STP", leaves: [] },
+            { id: 24, no: "", rank: "SS", name: "PS Reddy", section: "STP", leaves: [] },
+            { id: 25, no: "", rank: "UDC", name: "Kailas RajBhoj", section: "Pay Accts", leaves: [] }
         ];
 
-        let staffList = JSON.parse(localStorage.getItem('lp_staff')) || DEFAULT_STAFF;
-        let leavesList = JSON.parse(localStorage.getItem('lp_leaves')) || [];
-        let scriptUrl = localStorage.getItem('lp_script_url') || '';
+        const STORAGE_KEY = 'accounts_leave_2027_roster_v1';
+        const URL_KEY = 'accounts_leave_2027_script_url';
 
-        // Initialize App
+        let staffData = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!Array.isArray(staffData) || staffData.length === 0) {
+            staffData = JSON.parse(JSON.stringify(INITIAL_STAFF_2027));
+        }
+
+        let scriptUrl = localStorage.getItem(URL_KEY) || '';
+
         window.onload = () => {
             document.getElementById('scriptUrlInput').value = scriptUrl;
-            if (scriptUrl) {
-                updateSyncStatus('Connected', 'bg-emerald-900 text-emerald-300');
-            }
-            const today = new Date();
-            document.getElementById('summaryMonth').value = today.toISOString().slice(0, 7);
-            refreshUI();
+            if (scriptUrl) updateSyncStatus('Connected', 'bg-emerald-900 text-emerald-300');
+            refreshAll();
         };
 
-        function refreshUI() {
-            localStorage.setItem('lp_staff', JSON.stringify(staffList));
-            localStorage.setItem('lp_leaves', JSON.stringify(leavesList));
-            
-            document.getElementById('totalStaffSubtitle').innerText = `Total Strength: ${staffList.length}`;
-            document.getElementById('rosterCount').innerText = staffList.length;
-            document.getElementById('statTotal').innerText = staffList.length;
+        function saveLocal() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(staffData));
+        }
 
+        function refreshAll() {
+            saveLocal();
+            document.getElementById('totalStaffSubtitle').innerText = `Total Strength: ${staffData.length}`;
+            document.getElementById('rosterCount').innerText = staffData.length;
+            document.getElementById('statTotal').innerText = staffData.length;
             populateStaffDropdown();
-            renderLeaves();
+            renderLeavesView();
             renderStaffDirectory();
             renderSummary();
         }
@@ -235,186 +285,262 @@
             if (tab === 'summary') renderSummary();
         }
 
-        // --- STAFF MANAGEMENT (ADD / DELETE) ---
+        function spellDays(startStr, endStr) {
+            const d1 = new Date(startStr + 'T00:00:00');
+            const d2 = new Date(endStr + 'T00:00:00');
+            return Math.max(1, Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1);
+        }
+
+        function totalLeaveDaysForStaff(person) {
+            return (person.leaves || []).reduce((sum, sp) => sum + spellDays(sp[0], sp[1]), 0);
+        }
+
+        // --- MANAGE STAFF ---
         function populateStaffDropdown() {
-            const select = document.getElementById('staffSelect');
-            select.innerHTML = staffList.map(s => 
-                `<option value="${s.id}">${s.rank ? s.rank + ' ' : ''}${s.name}</option>`
+            const sel = document.getElementById('staffSelect');
+            const prev = sel.value;
+            sel.innerHTML = staffData.map(s =>
+                `<option value="${s.id}">${s.rank} ${s.name} (${s.section}${s.no ? ' • ' + s.no : ''})</option>`
             ).join('');
+            if (prev && staffData.some(s => String(s.id) === String(prev))) sel.value = prev;
         }
 
         function addNewStaff() {
+            const no = document.getElementById('newStaffNo').value.trim();
             const rank = document.getElementById('newStaffRank').value.trim();
             const name = document.getElementById('newStaffName').value.trim();
-            if (!name) return alert('Please enter the staff member\'s name.');
+            const section = document.getElementById('newStaffSection').value;
 
-            const newStaff = {
-                id: 'S' + Date.now(),
+            if (!name || !rank) return alert('Please enter both Rank and Full Name.');
+
+            const maxId = staffData.reduce((m, s) => Math.max(m, Number(s.id) || 0), 0);
+            staffData.push({
+                id: maxId + 1,
+                no: no,
                 rank: rank,
-                name: name
-            };
+                name: name,
+                section: section,
+                leaves: []
+            });
 
-            staffList.push(newStaff);
+            document.getElementById('newStaffNo').value = '';
             document.getElementById('newStaffRank').value = '';
             document.getElementById('newStaffName').value = '';
-            refreshUI();
+            refreshAll();
             pushToSheet();
         }
 
         function deleteStaff(id) {
-            const staff = staffList.find(s => s.id === id);
-            if (!staff) return;
-            if (!confirm(`Remove ${staff.rank} ${staff.name} from the roster? Their scheduled leaves will also be removed.`)) return;
-
-            staffList = staffList.filter(s => s.id !== id);
-            leavesList = leavesList.filter(l => l.staffId !== id);
-            refreshUI();
+            const person = staffData.find(s => String(s.id) === String(id));
+            if (!person) return;
+            if (!confirm(`Delete ${person.rank} ${person.name} from the roster?`)) return;
+            staffData = staffData.filter(s => String(s.id) !== String(id));
+            refreshAll();
             pushToSheet();
         }
 
         function renderStaffDirectory() {
-            const query = document.getElementById('searchStaffInput').value.toLowerCase();
+            const q = (document.getElementById('searchStaffInput').value || '').toLowerCase();
             const container = document.getElementById('staffDirectoryList');
-            
-            const filtered = staffList.filter(s => 
-                s.name.toLowerCase().includes(query) || (s.rank && s.rank.toLowerCase().includes(query))
+            const list = staffData.filter(s =>
+                s.name.toLowerCase().includes(q) ||
+                s.rank.toLowerCase().includes(q) ||
+                s.section.toLowerCase().includes(q) ||
+                (s.no && s.no.toLowerCase().includes(q))
             );
 
-            if (filtered.length === 0) {
-                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">No staff found.</p>`;
+            if (list.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">No staff matching filter.</p>`;
                 return;
             }
 
-            container.innerHTML = filtered.map((s, idx) => `
-                <div class="py-2.5 flex justify-between items-center">
-                    <div>
-                        <span class="text-xs text-slate-400 mr-1.5">${idx + 1}.</span>
-                        <span class="text-xs font-semibold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded mr-1">${s.rank || 'Staff'}</span>
-                        <span class="text-sm font-medium text-slate-800">${s.name}</span>
+            container.innerHTML = list.map((s, idx) => `
+                <div class="py-2.5 flex justify-between items-center gap-2">
+                    <div class="text-xs sm:text-sm">
+                        <span class="text-slate-400 mr-1">${idx + 1}.</span>
+                        <span class="font-semibold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded mr-1">${s.rank}</span>
+                        <span class="font-semibold text-slate-800">${s.name}</span>
+                        <span class="text-xs text-slate-500 ml-1.5">[${s.section}]</span>
+                        ${s.no ? `<span class="text-[11px] text-slate-400 ml-1">(${s.no})</span>` : ''}
+                        <span class="text-[11px] text-emerald-700 font-medium ml-2">• ${totalLeaveDaysForStaff(s)}d</span>
                     </div>
-                    <button onclick="deleteStaff('${s.id}')" class="text-xs text-red-500 hover:text-red-700 bg-red-50 px-2.5 py-1 rounded-md font-medium">
+                    <button onclick="deleteStaff(${s.id})" class="text-xs text-red-600 bg-red-50 hover:bg-red-100 px-2.5 py-1 rounded-md font-medium shrink-0">
                         Delete
                     </button>
                 </div>
             `).join('');
         }
 
-        // --- LEAVE MANAGEMENT ---
-        function addLeave() {
+        // --- LEAVE SPELLS ---
+        function addLeaveSpell() {
             const staffId = document.getElementById('staffSelect').value;
             const from = document.getElementById('fromDate').value;
             const to = document.getElementById('toDate').value;
-            const note = document.getElementById('leaveNote').value.trim();
 
-            if (!staffId || !from || !to) return alert('Please select staff, From date, and To date.');
+            if (!staffId || !from || !to) return alert('Select staff, From date, and To date.');
             if (from > to) return alert('From Date cannot be after To Date.');
 
-            const staff = staffList.find(s => s.id === staffId);
-            const leaveEntry = {
-                id: 'L' + Date.now(),
-                staffId: staffId,
-                staffName: `${staff.rank ? staff.rank + ' ' : ''}${staff.name}`,
-                from: from,
-                to: to,
-                note: note || 'Leave'
-            };
+            const person = staffData.find(s => String(s.id) === String(staffId));
+            if (!person) return;
 
-            leavesList.unshift(leaveEntry);
+            person.leaves = person.leaves || [];
+            person.leaves.push([from, to]);
+            person.leaves.sort((a, b) => a[0].localeCompare(b[0]));
+
             document.getElementById('fromDate').value = '';
             document.getElementById('toDate').value = '';
             document.getElementById('leaveNote').value = '';
-            
-            refreshUI();
+
+            refreshAll();
             pushToSheet();
         }
 
-        function deleteLeave(id) {
-            if (!confirm('Delete this leave entry?')) return;
-            leavesList = leavesList.filter(l => l.id !== id);
-            refreshUI();
+        function removeLeaveSpell(staffId, spellIdx) {
+            const person = staffData.find(s => String(s.id) === String(staffId));
+            if (!person || !person.leaves) return;
+            if (!confirm(`Remove spell ${person.leaves[spellIdx][0]} → ${person.leaves[spellIdx][1]}?`)) return;
+            person.leaves.splice(spellIdx, 1);
+            refreshAll();
             pushToSheet();
         }
 
-        function renderLeaves() {
-            const query = document.getElementById('searchLeaveInput').value.toLowerCase();
+        function renderLeavesView() {
+            const q = (document.getElementById('searchLeaveInput').value || '').toLowerCase();
+            const sec = document.getElementById('sectionFilterLeaves').value;
             const container = document.getElementById('leavesList');
-            const filtered = leavesList.filter(l => l.staffName.toLowerCase().includes(query));
+
+            const filtered = staffData.filter(s => {
+                const matchSec = (sec === 'ALL') || (s.section === sec);
+                const matchText = s.name.toLowerCase().includes(q) || s.rank.toLowerCase().includes(q) || s.section.toLowerCase().includes(q);
+                return matchSec && matchText;
+            });
 
             if (filtered.length === 0) {
-                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">No scheduled leaves found.</p>`;
+                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">No matching staff found.</p>`;
                 return;
             }
 
-            container.innerHTML = filtered.map(l => {
-                const days = Math.round((new Date(l.to) - new Date(l.from)) / (1000 * 60 * 60 * 24)) + 1;
+            container.innerHTML = filtered.map(s => {
+                const totalDays = totalLeaveDaysForStaff(s);
+                const spellsHtml = (s.leaves && s.leaves.length > 0)
+                    ? s.leaves.map((sp, i) => `
+                        <span class="inline-flex items-center gap-1.5 text-xs bg-blue-50 text-blue-800 border border-blue-200 px-2 py-1 rounded-md mr-1.5 mb-1">
+                            ${sp[0]} → ${sp[1]} <b>(${spellDays(sp[0], sp[1])}d)</b>
+                            <button onclick="removeLeaveSpell(${s.id}, ${i})" class="text-red-500 font-bold ml-0.5" title="Remove spell">×</button>
+                        </span>
+                    `).join('')
+                    : `<span class="text-xs text-slate-400 italic">No leave spells scheduled</span>`;
+
                 return `
-                <div class="p-3 rounded-lg border border-slate-200 bg-slate-50 flex justify-between items-center">
-                    <div>
-                        <p class="text-sm font-bold text-slate-800">${l.staffName}</p>
-                        <p class="text-xs text-slate-600 mt-0.5">${l.from} → ${l.to} <span class="font-semibold text-blue-600">(${days}d)</span></p>
-                        <span class="inline-block mt-1 text-[10px] bg-white border border-slate-200 px-2 py-0.5 rounded text-slate-500">${l.note}</span>
+                <div class="p-3 rounded-lg border border-slate-200 bg-slate-50">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <div>
+                            <span class="text-xs font-bold text-slate-700 bg-white border border-slate-200 px-1.5 py-0.5 rounded mr-1">${s.rank}</span>
+                            <span class="text-sm font-bold text-slate-800">${s.name}</span>
+                            <span class="text-xs text-slate-500 ml-1.5">• ${s.section}</span>
+                        </div>
+                        <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">Total: ${totalDays}d</span>
                     </div>
-                    <button onclick="deleteLeave('${l.id}')" class="text-xs text-red-500 bg-white border border-red-100 px-2.5 py-1.5 rounded-lg shadow-sm">
-                        Remove
-                    </button>
+                    <div class="mt-1">${spellsHtml}</div>
                 </div>`;
             }).join('');
         }
 
-        // --- MONTHLY SUMMARY ---
+        // --- MONTHLY IMPACT & PERCENTAGE ---
+        function absentOnDate(dateStr) {
+            return staffData.filter(s => (s.leaves || []).some(sp => dateStr >= sp[0] && dateStr <= sp[1]));
+        }
+
         function renderSummary() {
-            const monthVal = document.getElementById('summaryMonth').value;
-            if (!monthVal) return;
+            const month = document.getElementById('summaryMonthSelect').value;
+            const year = 2027;
+            const total = staffData.length;
+            const daysInMonth = new Date(year, Number(month), 0).getDate();
 
-            const [year, month] = monthVal.split('-').map(Number);
-            const daysInMonth = new Date(year, month, 0).getDate();
-            const totalStaff = staffList.length;
-
-            let uniqueStaffOnLeave = new Set();
-            let peakAbsence = 0;
+            let peakCount = 0;
+            let peakPct = 0;
             let dailyHtml = '';
 
             for (let d = 1; d <= daysInMonth; d++) {
-                const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                const absentToday = leavesList.filter(l => dateStr >= l.from && dateStr <= l.to);
-                
-                absentToday.forEach(l => uniqueStaffOnLeave.add(l.staffId));
-                if (absentToday.length > peakAbsence) peakAbsence = absentToday.length;
+                const dateStr = `${year}-${month}-${String(d).padStart(2, '0')}`;
+                const abs = absentOnDate(dateStr);
+                const pct = total > 0 ? Math.round((abs.length / total) * 1000) / 10 : 0;
+                if (abs.length > peakCount) peakCount = abs.length;
+                if (pct > peakPct) peakPct = pct;
 
-                const presentCount = totalStaff - absentToday.length;
-                const pct = totalStaff > 0 ? Math.round((presentCount / totalStaff) * 100) : 100;
-                const barColor = pct < 75 ? 'bg-red-500' : (pct < 88 ? 'bg-amber-500' : 'bg-emerald-500');
+                const isHigh = pct >= HIGH_PCT_THRESHOLD;
+                const barColor = isHigh ? 'bg-red-500' : (pct >= 12 ? 'bg-amber-500' : 'bg-emerald-500');
 
                 dailyHtml += `
-                <div class="p-2 rounded-lg border border-slate-100 bg-slate-50 text-xs">
+                <div class="p-2 rounded-lg border ${isHigh ? 'border-red-200 bg-red-50/50' : 'border-slate-100 bg-slate-50'} text-xs">
                     <div class="flex justify-between items-center mb-1">
                         <span class="font-semibold text-slate-700">${dateStr}</span>
-                        <span class="font-bold ${pct < 75 ? 'text-red-600' : 'text-slate-700'}">Present: ${presentCount}/${totalStaff} (${pct}%)</span>
+                        <span class="font-bold ${isHigh ? 'text-red-600' : 'text-slate-700'}">
+                            Absent: ${abs.length}/${total} (${pct}%) ${isHigh ? '• HIGH ALERT' : ''}
+                        </span>
                     </div>
                     <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
-                        <div class="${barColor} h-full" style="width: ${pct}%"></div>
+                        <div class="${barColor} h-full" style="width: ${Math.min(100, pct)}%"></div>
                     </div>
-                    ${absentToday.length > 0 ? `<p class="text-[11px] text-slate-500 mt-1">Absent: ${absentToday.map(a => a.staffName).join(', ')}</p>` : ''}
+                    ${abs.length > 0 ? `<p class="text-[11px] text-slate-600 mt-1">${abs.map(a => `${a.rank} ${a.name}`).join(', ')}</p>` : ''}
                 </div>`;
             }
 
-            document.getElementById('statOnLeave').innerText = uniqueStaffOnLeave.size;
-            document.getElementById('statPeak').innerText = peakAbsence;
+            document.getElementById('statPeakPct').innerText = `${peakPct}%`;
+            const alertCard = document.getElementById('alertStatusCard');
+            const alertText = document.getElementById('statAlertStatus');
+            if (peakPct >= HIGH_PCT_THRESHOLD) {
+                alertCard.className = 'bg-red-50 p-2.5 rounded-lg border border-red-200';
+                alertText.className = 'text-xs font-bold text-red-700 mt-1';
+                alertText.innerText = `HIGH ALERT (≥${HIGH_PCT_THRESHOLD}%)`;
+            } else {
+                alertCard.className = 'bg-emerald-50 p-2.5 rounded-lg border border-emerald-100';
+                alertText.className = 'text-xs font-bold text-emerald-700 mt-1';
+                alertText.innerText = 'NORMAL';
+            }
             document.getElementById('dailyBreakdown').innerHTML = dailyHtml;
+
+            // All months grid
+            const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+            let gridHtml = '';
+            for (let m = 1; m <= 12; m++) {
+                const mStr = String(m).padStart(2, '0');
+                const dim = new Date(year, m, 0).getDate();
+                let maxP = 0;
+                for (let d = 1; d <= dim; d++) {
+                    const ds = `${year}-${mStr}-${String(d).padStart(2, '0')}`;
+                    const p = total > 0 ? (absentOnDate(ds).length / total) * 100 : 0;
+                    if (p > maxP) maxP = p;
+                }
+                const roundP = Math.round(maxP * 10) / 10;
+                const high = roundP >= HIGH_PCT_THRESHOLD;
+                gridHtml += `
+                <button onclick="document.getElementById('summaryMonthSelect').value='${mStr}';renderSummary();"
+                    class="text-left p-2.5 rounded-lg border ${mStr === month ? 'ring-2 ring-blue-500' : ''} ${high ? 'bg-red-50 border-red-200' : 'bg-slate-50 border-slate-200'}">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-slate-800">${monthNames[m-1]} 2027</span>
+                        <span class="text-xs font-bold ${high ? 'text-red-600' : 'text-emerald-700'}">${roundP}%</span>
+                    </div>
+                    <p class="text-[10px] ${high ? 'text-red-600 font-semibold' : 'text-slate-500'} mt-0.5">
+                        ${high ? '≥20% High Alert' : 'Normal'}
+                    </p>
+                </button>`;
+            }
+            document.getElementById('allMonthsGrid').innerHTML = gridHtml;
         }
 
         // --- GOOGLE SHEETS SYNC ---
         function updateSyncStatus(text, classes) {
             const badge = document.getElementById('syncBadge');
             badge.innerText = text;
-            badge.className = `inline-block px-2 py-0.5 text-[11px] rounded-full ${classes}`;
+            badge.className = `inline-block px-2.5 py-0.5 text-[11px] rounded-full ${classes}`;
         }
 
         function saveAndSync() {
             const url = document.getElementById('scriptUrlInput').value.trim();
-            if (!url) return alert('Please paste the Google Apps Script URL first.');
+            if (!url) return alert('Paste your Google Apps Script Web App URL first.');
             scriptUrl = url;
-            localStorage.setItem('lp_script_url', scriptUrl);
+            localStorage.setItem(URL_KEY, scriptUrl);
             pushToSheet();
         }
 
@@ -426,7 +552,7 @@
                     method: 'POST',
                     mode: 'no-cors',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'syncAll', staff: staffList, leaves: leavesList })
+                    body: JSON.stringify({ action: 'sync2027', staff: staffData })
                 });
                 const now = new Date().toTimeString().slice(0, 5);
                 updateSyncStatus('Synced', 'bg-emerald-900 text-emerald-300');
@@ -442,9 +568,10 @@
             try {
                 const res = await fetch(scriptUrl);
                 const data = await res.json();
-                if (data.staff && data.staff.length > 0) staffList = data.staff;
-                if (data.leaves) leavesList = data.leaves;
-                refreshUI();
+                if (Array.isArray(data.staff) && data.staff.length > 0) {
+                    staffData = data.staff;
+                    refreshAll();
+                }
                 updateSyncStatus('Synced', 'bg-emerald-900 text-emerald-300');
             } catch (e) {
                 updateSyncStatus('Pull Error', 'bg-red-900 text-red-300');
