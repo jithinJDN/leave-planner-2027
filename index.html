@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Accounts Leave Planner 2027</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #263349;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 56px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    header h1 { margin: 0; font-size: 1.08rem; }
+    header p { margin: 2px 0 0; font-size: 0.74rem; color: var(--muted); }
+    .sync-pill {
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 14px; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 6px;
+      border-radius: 10px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #06131e;
+      border-color: var(--accent);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    select, input, button {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #06131e;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.secondary { background: var(--card); cursor: pointer; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .kpi .label { font-size: 0.73rem; color: var(--muted); }
+    .kpi .val { font-size: 1.3rem; font-weight: 700; margin-top: 4px; }
+    .kpi .sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .card.low-highlight {
+      border-color: var(--good);
+      box-shadow: 0 0 0 1px rgba(34,197,94,0.25);
+    }
+    .card.high-highlight {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 1px rgba(239,68,68,0.28);
+    }
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .bar-bg {
+      height: 8px;
+      background: var(--card-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .bar-fill { height: 100%; background: var(--good); transition: width 0.2s ease; }
+    .bar-fill.warn { background: var(--warn); }
+    .bar-fill.danger { background: var(--danger); }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      background: var(--card-2);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+    .badge.low { color: #86efac; border-color: rgba(34,197,94,0.45); background: rgba(34,197,94,0.12); }
+    .badge.high { color: #fca5a5; border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.14); }
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .m-tile {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px;
+      cursor: pointer;
+    }
+    .m-tile.lowest { border-color: var(--good); background: rgba(34,197,94,0.1); }
+    .m-tile.highest { border-color: var(--danger); background: rgba(239,68,68,0.12); }
+    .m-tile .m-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+    .m-tile .m-pct { font-size: 1.05rem; font-weight: 800; margin-top: 4px; }
+    .m-tile .m-sub { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+    .muted { color: var(--muted); font-size: 0.8rem; }
+    .leave-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      margin: 4px 4px 0 0;
+    }
+    .leave-chip button {
+      padding: 0 4px;
+      font-size: 0.74rem;
+      background: transparent;
+      border: none;
+      color: #fca5a5;
+      cursor: pointer;
+    }
+    .add-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .preview-box {
+      margin-top: 7px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      display: none;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+    }
+    .preview-box.alert-high {
+      display: block;
+      border-color: var(--danger);
+      background: rgba(239,68,68,0.14);
+      color: #fecaca;
+    }
+    .preview-box.alert-ok {
+      display: block;
+      border-color: var(--good);
+      background: rgba(34,197,94,0.1);
+      color: #bbf7d0;
+    }
+    @media (max-width: 680px) {
+      .kpi-grid, .month-grid { grid-template-columns: 1fr 1fr; }
+      .add-form { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Accounts Leave Planner 2027</h1>
+      <p>Mon–Sun Weeks • Headcount % • 20% Alert & Slot Highlights</p>
+    </div>
+    <span class="sync-pill" id="syncStatus">Local Only</span>
+  </header>
+
+  <div class="container">
+    <!-- Google Sheets Cloud Sync Bar -->
+    <div class="card">
+      <div class="row-between">
+        <strong>Google Sheets Cloud Sync</strong>
+        <span class="muted" id="lastSyncText">Not connected</span>
+      </div>
+      <div class="controls" style="margin-top:8px; margin-bottom:0;">
+        <input id="sheetUrlInput" placeholder="Paste Google Apps Script Web App URL..." style="flex:1; min-width:210px;" />
+        <button class="primary" id="saveSyncBtn">Save & Sync</button>
+        <button class="secondary" id="pullSyncBtn">Pull from Sheet</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="months">Month & Slots</button>
+      <button class="tab-btn" data-tab="weeks">By Week</button>
+      <button class="tab-btn" data-tab="sections">Sub-Sections</button>
+      <button class="tab-btn" data-tab="staff">Staff & Leave</button>
+    </div>
+
+    <!-- TAB 1: MONTH & SLOTS -->
+    <div id="months" class="panel active">
+      <div class="card">
+        <div class="row-between">
+          <strong>2027 Monthly Leave % Comparison</strong>
+          <div>
+            <span class="badge low" id="lowestMonthBadge">Lowest: -</span>
+            <span class="badge high" id="highestMonthBadge">Highest: -</span>
+          </div>
+        </div>
+        <div class="month-grid" id="allMonthsGrid"></div>
+      </div>
+
+      <div class="card low-highlight">
+        <strong>Best Leave Slots (Lowest Leave % Months & Weeks)</strong>
+        <p class="muted" style="margin:4px 0 8px;">Months and weeks with the lowest leave load where staff can more easily get leave slots:</p>
+        <div id="bestSlotsList"></div>
+      </div>
+
+      <div class="controls">
+        <label class="muted">Inspect Month:</label>
+        <select id="monthSelect"></select>
+      </div>
+      <div class="kpi-grid" id="monthKpis"></div>
+      <div class="card">
+        <strong>Weeks Counted in Selected Month (Majority Days)</strong>
+        <div id="monthWeeksInfo" style="margin-top:8px;"></div>
+      </div>
+      <div class="card">
+        <strong>Sub-section Leave % (Selected Month)</strong>
+        <div id="monthSectionList" style="margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: BY WEEK -->
+    <div id="weeks" class="panel">
+      <div class="controls">
+        <label class="muted">Select Week:</label>
+        <select id="weekSelect"></select>
+        <button class="secondary" id="prevWeekBtn">◀ Prev</button>
+        <button class="secondary" id="nextWeekBtn">Next ▶</button>
+      </div>
+      <div class="kpi-grid" id="weekKpis"></div>
+      <div class="card">
+        <div class="row-between">
+          <strong>Sub-section Breakdown (Selected Week)</strong>
+          <span class="badge" id="weekMonthTag"></span>
+        </div>
+        <div id="weekSectionList" style="margin-top: 10px;"></div>
+      </div>
+      <div class="card">
+        <strong>Staff on Leave This Week</strong>
+        <div id="weekLeaveStaff" style="margin-top: 8px;"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: SUB-SECTIONS -->
+    <div id="sections" class="panel">
+      <div class="controls">
+        <label class="muted">Sub-section:</label>
+        <select id="secSelect"></select>
+        <label class="muted">View:</label>
+        <select id="secViewMode">
+          <option value="month">Month-wise %</option>
+          <option value="week">Week-wise %</option>
+        </select>
+      </div>
+      <div id="secSummaryList"></div>
+    </div>
+
+    <!-- TAB 4: STAFF & LEAVE -->
+    <div id="staff" class="panel">
+      <div class="controls">
+        <input id="staffSearch" placeholder="Search name, rank, or sub-section..." style="flex:1; min-width:180px;" />
+        <button class="secondary" id="exportBtn">Export JSON</button>
+        <button class="secondary" id="resetBtn">Reset Default</button>
+      </div>
+      <div id="staffList"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "accounts_leave_2027_v2";
+    const SYNC_URL_KEY = "accounts_leave_2027_sheet_url";
+    const HIGH_PCT_THRESHOLD = 20; // Highlight & alert when leave % >= 20%
+
+    const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const MONTH_FULL = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+    const DEFAULT_STAFF = [
+      { id: 1,  no: "25025 S",   rank: "Gp Capt", name: "Arun Sharma",   section: "All Sections", leaves: [] },
+      { id: 2,  no: "795203 A",  rank: "WO",      name: "RR Singh",       section: "All Sections", leaves: [["2027-01-15","2027-01-30"],["2027-04-01","2027-04-15"],["2027-08-01","2027-08-15"],["2027-12-01","2027-12-15"]] },
+      { id: 3,  no: "902076 G",  rank: "JWO",     name: "Manoj Kumar",    section: "EAS",          leaves: [] },
+      { id: 4,  no: "905130 R",  rank: "JWO",     name: "BK Singh",       section: "Budget",       leaves: [["2027-03-06","2027-03-24"],["2027-06-05","2027-06-23"],["2027-10-15","2027-11-10"]] },
+      { id: 5,  no: "919066 B",  rank: "Sgt",     name: "S Aggarwal",     section: "NPF",          leaves: [["2027-06-14","2027-07-16"],["2027-10-25","2027-11-12"],["2027-12-20","2027-12-31"]] },
+      { id: 6,  no: "935752 A",  rank: "Sgt",     name: "MR Prajapati",   section: "NPF",          leaves: [["2027-01-10","2027-01-30"],["2027-05-15","2027-06-13"],["2027-09-15","2027-10-15"]] },
+      { id: 7,  no: "920215 F",  rank: "Sgt",     name: "Narendra Singh", section: "EAS",          leaves: [["2027-02-01","2027-02-15"],["2027-05-15","2027-07-15"],["2027-10-01","2027-10-30"]] },
+      { id: 8,  no: "936234 L",  rank: "Sgt",     name: "KR Singh",       section: "EAS",          leaves: [["2027-03-29","2027-04-16"],["2027-08-02","2027-08-20"],["2027-12-13","2027-12-31"]] },
+      { id: 9,  no: "948982 L",  rank: "Sgt",     name: "Ayush Kumar",    section: "EAS",          leaves: [["2027-03-08","2027-03-19"],["2027-08-30","2027-09-10"],["2027-11-01","2027-11-19"]] },
+      { id: 10, no: "961447 N",  rank: "Sgt",     name: "Jithin MV",      section: "EAS",          leaves: [["2027-01-01","2027-01-30"],["2027-09-06","2027-09-30"],["2027-12-19","2027-12-31"]] },
+      { id: 11, no: "1008595 H", rank: "Cpl",     name: "Ankur Kumar",    section: "EAS",          leaves: [["2027-04-01","2027-05-02"],["2027-07-16","2027-08-01"],["2027-10-15","2027-11-07"]] },
+      { id: 12, no: "936298 F",  rank: "Sgt",     name: "RK Raliya",      section: "Pay Accts",    leaves: [["2027-05-17","2027-06-18"],["2027-10-25","2027-11-25"]] },
+      { id: 13, no: "937697 R",  rank: "Sgt",     name: "Rameez Ahamed",  section: "Pay Accts",    leaves: [["2027-03-08","2027-03-22"],["2027-05-15","2027-06-20"],["2027-08-14","2027-09-05"]] },
+      { id: 14, no: "948204 T",  rank: "Sgt",     name: "Babloo Phogat",  section: "Pay Accts",    leaves: [["2027-03-15","2027-03-31"],["2027-06-19","2027-07-25"],["2027-09-09","2027-10-31"]] },
+      { id: 15, no: "995725 A",  rank: "Cpl",     name: "Aashish",        section: "Pay Accts",    leaves: [] },
+      { id: 16, no: "970513 R",  rank: "Cpl",     name: "S Chaudhary",    section: "Budget",       leaves: [["2027-06-04","2027-07-03"],["2027-08-28","2027-09-09"],["2027-10-25","2027-11-20"]] },
+      { id: 17, no: "1000545 H", rank: "Cpl",     name: "Sahil",          section: "Budget",       leaves: [] },
+      { id: 18, no: "937868 H",  rank: "Sgt",     name: "R Bishnoi",      section: "Audit",        leaves: [["2027-02-15","2027-02-25"],["2027-11-20","2027-12-15"]] },
+      { id: 19, no: "1000575 L", rank: "Cpl",     name: "Ankur Redhu",    section: "Audit",        leaves: [["2027-02-01","2027-02-05"],["2027-03-08","2027-03-25"],["2027-10-25","2027-11-19"]] },
+      { id: 20, no: "908192 H",  rank: "Sgt",     name: "D Chaudhary",    section: "STP",          leaves: [] },
+      { id: 21, no: "952155 T",  rank: "LAC",     name: "PM Shankar",     section: "STP",          leaves: [["2027-01-11","2027-01-29"],["2027-05-17","2027-05-28"],["2027-09-06","2027-09-17"]] },
+      { id: 22, no: "965717 L",  rank: "Cpl",     name: "SS Chandran",    section: "STP",          leaves: [["2027-04-05","2027-04-30"],["2027-06-06","2027-06-30"],["2027-12-20","2027-12-31"]] },
+      { id: 23, no: "",          rank: "CGO",     name: "Rajesh Dhabade", section: "STP",          leaves: [] },
+      { id: 24, no: "",          rank: "SS",      name: "PS Reddy",       section: "STP",          leaves: [] },
+      { id: 25, no: "",          rank: "UDC",     name: "Kailas RajBhoj", section: "Pay Accts",    leaves: [] }
+    ];
+
+    function parseISO(str) {
+      const [y, m, d] = str.split("-").map(Number);
+      return new Date(Date.UTC(y, m - 1, d));
+    }
+    function fmtShort(dt) {
+      return `${String(dt.getUTCDate()).padStart(2,"0")} ${MONTHS[dt.getUTCMonth()]}`;
+    }
+
+    function build2027Weeks() {
+      const start2027 = new Date(Date.UTC(2027, 0, 1));
+      const end2027 = new Date(Date.UTC(2027, 11, 31));
+      const dayOfWeek = (start2027.getUTCDay() + 6) % 7;
+      let curMon = new Date(start2027);
+      curMon.setUTCDate(curMon.getUTCDate() - dayOfWeek);
+
+      const weeks = [];
+      let wNum = 1;
+      while (curMon <= end2027) {
+        const days = [];
+        const monthCounts = Array(12).fill(0);
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(curMon);
+          d.setUTCDate(curMon.getUTCDate() + i);
+          days.push(d);
+          if (d.getUTCFullYear() === 2027) monthCounts[d.getUTCMonth()]++;
+        }
+        let bestMonth = 0, maxCnt = -1;
+        for (let m = 0; m < 12; m++) {
+          if (monthCounts[m] > maxCnt) { maxCnt = monthCounts[m]; bestMonth = m; }
+        }
+        weeks.push({ num: wNum++, start: days[0], end: days[6], days, assignedMonth: bestMonth });
+        curMon.setUTCDate(curMon.getUTCDate() + 7);
+      }
+      return weeks;
+    }
+
+    const WEEKS = build2027Weeks();
+    let staffData = loadStaff(DEFAULT_STAFF);
+
+    function loadStaff(data) {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return structuredClone(data);
+    }
+
+    async function pushToGoogleSheet() {
+      const url = (localStorage.getItem(SYNC_URL_KEY) || "").trim();
+      if (!url) {
+        document.getElementById("syncStatus").textContent = "Local Saved";
+        return;
+      }
+      try {
+        document.getElementById("syncStatus").textContent = "Syncing...";
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ data: staffData })
+        });
+        const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        document.getElementById("syncStatus").textContent = "Synced ✓";
+        document.getElementById("lastSyncText").textContent = `Last pushed: ${nowStr}`;
+      } catch (err) {
+        document.getElementById("syncStatus").textContent = "Sync Error";
+      }
+    }
+
+    async function pullFromGoogleSheet() {
+      const url = (localStorage.getItem(SYNC_URL_KEY) || "").trim();
+      if (!url) return alert("Enter Google Apps Script Web App URL first.");
+      try {
+        document.getElementById("syncStatus").textContent = "Pulling...";
+        const res = await fetch(url);
+        const json = await res.json();
+        if (json.ok && Array.isArray(json.data) && json.data.length) {
+          staffData = json.data;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(staffData));
+          refreshAll();
+          document.getElementById("syncStatus").textContent = "Synced ✓";
+          document.getElementById("lastSyncText").textContent = "Pulled latest data from Google Sheet";
+        } else {
+          document.getElementById("syncStatus").textContent = "Sheet Empty";
+        }
+      } catch (e) {
+        document.getElementById("syncStatus").textContent = "Pull Error";
+      }
+    }
+
+    function saveAndSync() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(staffData));
+      pushToGoogleSheet();
+    }
+
+    function isStaffOnLeaveInWeek(person, week, extraLeave = null) {
+      const ranges = extraLeave ? [...person.leaves, extraLeave] : person.leaves;
+      return ranges.some(([sStr, eStr]) => {
+        const s = parseISO(sStr);
+        const e = parseISO(eStr);
+        return week.days.some(d => d >= s && d <= e);
+      });
+    }
+
+    function pct(part, total) {
+      if (!total) return 0;
+      return (part / total) * 100;
+    }
+
+    function barClass(p) {
+      if (p >= HIGH_PCT_THRESHOLD) return "danger";
+      if (p >= 12) return "warn";
+      return "";
+    }
+
+    function getMonthStats(mIdx, personId = null, extraLeave = null) {
+      const mWeeks = WEEKS.filter(w => w.assignedMonth === mIdx);
+      const totalStaff = staffData.length;
+      const denom = totalStaff * Math.max(1, mWeeks.length);
+      let leaveSlots = 0;
+      mWeeks.forEach(w => {
+        staffData.forEach(p => {
+          const ex = (personId === p.id) ? extraLeave : null;
+          if (isStaffOnLeaveInWeek(p, w, ex)) leaveSlots++;
+        });
+      });
+      return {
+        mIdx,
+        mWeeks,
+        leaveSlots,
+        denom,
+        pctVal: pct(leaveSlots, denom)
+      };
+    }
+
+    function getSubSections() {
+      return Array.from(new Set(staffData.map(s => s.section).filter(sec => sec && sec !== "All Sections")));
+    }
+
+    const weekSelect = document.getElementById("weekSelect");
+    WEEKS.forEach((w, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = `W${w.num}: ${fmtShort(w.start)} – ${fmtShort(w.end)} (${MONTHS[w.assignedMonth]})`;
+      weekSelect.appendChild(opt);
+    });
+
+    const monthSelect = document.getElementById("monthSelect");
+    MONTH_FULL.forEach((mName, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = `${mName} 2027`;
+      monthSelect.appendChild(opt);
+    });
+
+    const secSelect = document.getElementById("secSelect");
+    getSubSections().forEach(sec => {
+      const opt = document.createElement("option");
+      opt.value = sec;
+      opt.textContent = sec;
+      secSelect.appendChild(opt);
+    });
+
+    function renderMonthOverviewAndSlots() {
+      const stats = MONTH_FULL.map((_, idx) => getMonthStats(idx));
+      const sorted = [...stats].sort((a, b) => a.pctVal - b.pctVal);
+      const lowest = sorted[0];
+      const highest = sorted[sorted.length - 1];
+
+      document.getElementById("lowestMonthBadge").textContent = `Lowest: ${MONTHS[lowest.mIdx]} (${lowest.pctVal.toFixed(1)}%)`;
+      document.getElementById("highestMonthBadge").textContent = `Highest: ${MONTHS[highest.mIdx]} (${highest.pctVal.toFixed(1)}%)`;
+
+      document.getElementById("allMonthsGrid").innerHTML = stats.map(st => {
+        const isLow = st.mIdx === lowest.mIdx;
+        const isHigh = st.mIdx === highest.mIdx || st.pctVal >= HIGH_PCT_THRESHOLD;
+        const cls = isLow ? "lowest" : (isHigh ? "highest" : "");
+        const tag = isLow
+          ? `<span class="badge low">LOWEST</span>`
+          : (st.pctVal >= HIGH_PCT_THRESHOLD ? `<span class="badge high">≥20% ALERT</span>` : "");
+        return `
+          <div class="m-tile ${cls}" onclick="selectMonthFromGrid(${st.mIdx})">
+            <div class="m-top"><span>${MONTHS[st.mIdx]}</span>${tag}</div>
+            <div class="m-pct">${st.pctVal.toFixed(1)}%</div>
+            <div class="m-sub">${st.leaveSlots}/${st.denom} • ${st.mWeeks.length} wks</div>
+          </div>
+        `;
+      }).join("");
+
+      const bestMonths = sorted.slice(0, 3).map(s => `<span class="badge low" style="margin:2px;">${MONTH_FULL[s.mIdx]} (${s.pctVal.toFixed(1)}%)</span>`).join("");
+      const weekLoad = WEEKS.map(w => {
+        const cnt = staffData.filter(p => isStaffOnLeaveInWeek(p, w)).length;
+        return { w, cnt, pVal: pct(cnt, staffData.length) };
+      }).sort((a, b) => a.pVal - b.pVal);
+      const bestWeeks = weekLoad.slice(0, 4).map(item =>
+        `<span class="badge low" style="margin:2px;">W${item.w.num}: ${fmtShort(item.w.start)}–${fmtShort(item.w.end)} (${item.pVal.toFixed(0)}%)</span>`
+      ).join("");
+
+      document.getElementById("bestSlotsList").innerHTML = `
+        <div style="margin-bottom:6px;"><strong style="font-size:0.82rem;">Best Months:</strong> ${bestMonths}</div>
+        <div><strong style="font-size:0.82rem;">Open Weeks:</strong> ${bestWeeks}</div>
+      `;
+    }
+
+    window.selectMonthFromGrid = function(mIdx) {
+      monthSelect.value = mIdx;
+      renderMonthDetail();
+    };
+
+    function renderMonthDetail() {
+      const mIdx = Number(monthSelect.value || 0);
+      const st = getMonthStats(mIdx);
+      const statsAll = MONTH_FULL.map((_, idx) => getMonthStats(idx));
+      const minPct = Math.min(...statsAll.map(x => x.pctVal));
+
+      const statusNote = st.pctVal === minPct
+        ? "Lowest leave month in 2027 (Best slot)"
+        : (st.pctVal >= HIGH_PCT_THRESHOLD ? "⚠ HIGH ALERT (>= 20%)" : "Below 20% threshold");
+
+      document.getElementById("monthKpis").innerHTML = `
+        <div class="kpi"><div class="label">Monthly Leave %</div><div class="val">${st.pctVal.toFixed(1)}%</div><div class="sub">${statusNote}</div></div>
+        <div class="kpi"><div class="label">Weeks Counted</div><div class="val">${st.mWeeks.length}</div><div class="sub">${st.leaveSlots}/${st.denom} staff-weeks</div></div>
+        <div class="kpi"><div class="label">Total Staff</div><div class="val">${staffData.length}</div><div class="sub">Accounts Section</div></div>
+      `;
+
+      document.getElementById("monthWeeksInfo").innerHTML = st.mWeeks.map(w =>
+        `<span class="badge" style="margin:2px;">W${w.num} (${fmtShort(w.start)}–${fmtShort(w.end)})</span>`
+      ).join("");
+
+      const subs = getSubSections();
+      document.getElementById("monthSectionList").innerHTML = subs.map(sec => {
+        const members = staffData.filter(p => p.section === sec);
+        let secLeave = 0;
+        st.mWeeks.forEach(w => { secLeave += members.filter(p => isStaffOnLeaveInWeek(p, w)).length; });
+        const denom = members.length * Math.max(1, st.mWeeks.length);
+        const pVal = pct(secLeave, denom);
+        return `
+          <div style="margin-bottom:10px;">
+            <div class="row-between">
+              <span><strong>${sec}</strong> <span class="muted">(${secLeave}/${denom})</span></span>
+              <strong>${pVal.toFixed(1)}% ${pVal >= HIGH_PCT_THRESHOLD ? "⚠" : ""}</strong>
+            </div>
+            <div class="bar-bg"><div class="bar-fill ${barClass(pVal)}" style="width:${Math.min(100, pVal)}%"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderWeekView() {
+      const wIdx = Number(weekSelect.value || 0);
+      const week = WEEKS[wIdx];
+      const onLeave = staffData.filter(p => isStaffOnLeaveInWeek(p, week));
+      const overallPct = pct(onLeave.length, staffData.length);
+
+      document.getElementById("weekMonthTag").textContent = `Counted in: ${MONTH_FULL[week.assignedMonth]}`;
+      document.getElementById("weekKpis").innerHTML = `
+        <div class="kpi"><div class="label">Total On Leave</div><div class="val">${onLeave.length} / ${staffData.length}</div><div class="sub">Accounts Section</div></div>
+        <div class="kpi"><div class="label">Week Leave %</div><div class="val">${overallPct.toFixed(1)}%</div><div class="sub">${overallPct >= HIGH_PCT_THRESHOLD ? "⚠ >=20% Alert" : fmtShort(week.start) + " to " + fmtShort(week.end)}</div></div>
+        <div class="kpi"><div class="label">Available</div><div class="val">${staffData.length - onLeave.length}</div><div class="sub">${(100 - overallPct).toFixed(1)}% present</div></div>
+      `;
+
+      document.getElementById("weekSectionList").innerHTML = getSubSections().map(sec => {
+        const members = staffData.filter(p => p.section === sec);
+        const leaveCnt = members.filter(p => isStaffOnLeaveInWeek(p, week)).length;
+        const pVal = pct(leaveCnt, members.length);
+        return `
+          <div style="margin-bottom:10px;">
+            <div class="row-between">
+              <span><strong>${sec}</strong> <span class="muted">(${leaveCnt}/${members.length})</span></span>
+              <strong>${pVal.toFixed(1)}% ${pVal >= HIGH_PCT_THRESHOLD ? "⚠" : ""}</strong>
+            </div>
+            <div class="bar-bg"><div class="bar-fill ${barClass(pVal)}" style="width:${Math.min(100, pVal)}%"></div></div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("weekLeaveStaff").innerHTML = onLeave.length
+        ? onLeave.map(p => `<span class="leave-chip">${p.rank} ${p.name} <span class="muted">(${p.section})</span></span>`).join("")
+        : `<span class="muted">No staff scheduled on leave in this week.</span>`;
+    }
+
+    function renderSectionsTab() {
+      const sec = secSelect.value;
+      const mode = document.getElementById("secViewMode").value;
+      const members = staffData.filter(p => p.section === sec);
+      const listEl = document.getElementById("secSummaryList");
+
+      if (mode === "month") {
+        listEl.innerHTML = MONTH_FULL.map((mName, mIdx) => {
+          const mWeeks = WEEKS.filter(w => w.assignedMonth === mIdx);
+          let cnt = 0;
+          mWeeks.forEach(w => { cnt += members.filter(p => isStaffOnLeaveInWeek(p, w)).length; });
+          const denom = members.length * Math.max(1, mWeeks.length);
+          const pVal = pct(cnt, denom);
+          return `
+            <div class="card ${pVal >= HIGH_PCT_THRESHOLD ? "high-highlight" : ""}">
+              <div class="row-between">
+                <span><strong>${mName}</strong> <span class="muted">(${mWeeks.length} weeks)</span></span>
+                <strong>${cnt}/${denom} (${pVal.toFixed(1)}%)</strong>
+              </div>
+              <div class="bar-bg"><div class="bar-fill ${barClass(pVal)}" style="width:${Math.min(100, pVal)}%"></div></div>
+            </div>
+          `;
+        }).join("");
+      } else {
+        listEl.innerHTML = WEEKS.map(w => {
+          const cnt = members.filter(p => isStaffOnLeaveInWeek(p, w)).length;
+          const pVal = pct(cnt, members.length);
+          return `
+            <div class="card ${pVal >= HIGH_PCT_THRESHOLD ? "high-highlight" : ""}">
+              <div class="row-between">
+                <span><strong>W${w.num}</strong> <span class="muted">(${fmtShort(w.start)}–${fmtShort(w.end)} • ${MONTHS[w.assignedMonth]})</span></span>
+                <strong>${cnt}/${members.length} (${pVal.toFixed(1)}%)</strong>
+              </div>
+              <div class="bar-bg"><div class="bar-fill ${barClass(pVal)}" style="width:${Math.min(100, pVal)}%"></div></div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function renderStaffTab() {
+      const q = (document.getElementById("staffSearch").value || "").toLowerCase().trim();
+      const filtered = staffData.filter(p =>
+        p.name.toLowerCase().includes(q) ||
+        p.section.toLowerCase().includes(q) ||
+        p.rank.toLowerCase().includes(q)
+      );
+
+      document.getElementById("staffList").innerHTML = filtered.map(p => {
+        const chips = p.leaves.length
+          ? p.leaves.map(([s, e], idx) => `
+              <span class="leave-chip">${s} → ${e} <button title="Remove" onclick="removeLeave(${p.id}, ${idx})">✕</button></span>
+            `).join("")
+          : `<span class="muted">No leave planned</span>`;
+
+        return `
+          <div class="card">
+            <div class="row-between">
+              <div>
+                <div class="staff-name">${p.id}. ${p.rank} ${p.name}</div>
+                <div class="muted">${p.no ? p.no + " • " : ""}Section: <strong>${p.section}</strong></div>
+              </div>
+              <span class="badge">${p.leaves.length} spell(s)</span>
+            </div>
+            <div style="margin-top:8px;">${chips}</div>
+            <div class="add-form">
+              <input type="date" id="s_${p.id}" min="2027-01-01" max="2027-12-31" onchange="previewLeaveImpact(${p.id})" />
+              <input type="date" id="e_${p.id}" min="2027-01-01" max="2027-12-31" onchange="previewLeaveImpact(${p.id})" />
+              <button class="primary" onclick="addLeave(${p.id})">+ Add Leave</button>
+            </div>
+            <div class="preview-box" id="prev_${p.id}"></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.previewLeaveImpact = function(id) {
+      const s = document.getElementById(`s_${id}`).value;
+      const e = document.getElementById(`e_${id}`).value;
+      const box = document.getElementById(`prev_${id}`);
+      if (!s || !e || e < s) {
+        box.className = "preview-box";
+        box.textContent = "";
+        return;
+      }
+      const mIdx = parseISO(s).getUTCMonth();
+      const beforeSt = getMonthStats(mIdx);
+      const afterSt = getMonthStats(mIdx, id, [s, e]);
+      const isHigh = afterSt.pctVal >= HIGH_PCT_THRESHOLD;
+      box.className = `preview-box ${isHigh ? "alert-high" : "alert-ok"}`;
+      box.innerHTML = isHigh
+        ? `⚠ <strong>HIGH LEAVE ALERT (≥20%) in ${MONTH_FULL[mIdx]}:</strong> ${beforeSt.pctVal.toFixed(1)}% → <strong>${afterSt.pctVal.toFixed(1)}%</strong>`
+        : `✓ <strong>${MONTH_FULL[mIdx]} Leave %:</strong> ${beforeSt.pctVal.toFixed(1)}% → <strong>${afterSt.pctVal.toFixed(1)}%</strong> (Under 20%)`;
+    };
+
+    window.addLeave = function(id) {
+      const s = document.getElementById(`s_${id}`).value;
+      const e = document.getElementById(`e_${id}`).value;
+      if (!s || !e || e < s) return alert("Select valid Start and End dates (End >= Start).");
+      const person = staffData.find(x => x.id === id);
+      person.leaves.push([s, e]);
+      saveAndSync();
+      refreshAll();
+    };
+
+    window.removeLeave = function(id, idx) {
+      const person = staffData.find(x => x.id === id);
+      person.leaves.splice(idx, 1);
+      saveAndSync();
+      refreshAll();
+    };
+
+    function refreshAll() {
+      renderMonthOverviewAndSlots();
+      renderMonthDetail();
+      renderWeekView();
+      renderSectionsTab();
+      renderStaffTab();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    const savedUrl = localStorage.getItem(SYNC_URL_KEY) || "";
+    document.getElementById("sheetUrlInput").value = savedUrl;
+    if (savedUrl) document.getElementById("syncStatus").textContent = "Ready";
+
+    document.getElementById("saveSyncBtn").addEventListener("click", () => {
+      const val = document.getElementById("sheetUrlInput").value.trim();
+      localStorage.setItem(SYNC_URL_KEY, val);
+      pushToGoogleSheet();
+    });
+    document.getElementById("pullSyncBtn").addEventListener("click", pullFromGoogleSheet);
+
+    weekSelect.addEventListener("change", renderWeekView);
+    document.getElementById("prevWeekBtn").addEventListener("click", () => {
+      if (weekSelect.selectedIndex > 0) { weekSelect.selectedIndex--; renderWeekView(); }
+    });
+    document.getElementById("nextWeekBtn").addEventListener("click", () => {
+      if (weekSelect.selectedIndex < weekSelect.options.length - 1) { weekSelect.selectedIndex++; renderWeekView(); }
+    });
+    monthSelect.addEventListener("change", renderMonthDetail);
+    secSelect.addEventListener("change", renderSectionsTab);
+    document.getElementById("secViewMode").addEventListener("change", renderSectionsTab);
+    document.getElementById("staffSearch").addEventListener("input", renderStaffTab);
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(staffData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "accounts-leave-2027.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (confirm("Reset all leave entries to original 2027 sheet?")) {
+        staffData = structuredClone(DEFAULT_STAFF);
+        saveAndSync();
+        refreshAll();
+      }
+    });
+
+    refreshAll();
+  </script>
+</body>
+</html>
