@@ -93,7 +93,7 @@
             <!-- Staff & Leave Spells List -->
             <section class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
                 <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
-                    <h3 class="text-sm font-bold text-slate-700">Staff Leave Spells (2027)</h3>
+                    <h3 class="text-sm font-bold text-slate-700">Staff Leave Spells (DD-MM-YYYY)</h3>
                     <div class="flex gap-2">
                         <select id="sectionFilterLeaves" onchange="renderLeavesView()" class="text-xs border border-slate-200 rounded-lg px-2 py-1.5 bg-white">
                             <option value="ALL">All Sections</option>
@@ -167,7 +167,7 @@
                 <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
                     <div>
                         <h3 class="text-sm font-bold text-slate-700">Monthly Leave % & Manpower Impact</h3>
-                        <p class="text-[11px] text-slate-500">High Leave Alert Threshold: ≥ 20% absence</p>
+                        <p class="text-[11px] text-slate-500">High Leave Alert Threshold: ≥ 20% absence (Auto-recalculated on Add/Delete)</p>
                     </div>
                     <select id="summaryMonthSelect" onchange="renderSummary()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-medium">
                         <option value="01">January 2027</option>
@@ -187,7 +187,7 @@
 
                 <div class="grid grid-cols-3 gap-2 text-center mb-4">
                     <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-100">
-                        <p class="text-[11px] text-slate-500">Total Staff</p>
+                        <p class="text-[11px] text-slate-500">Current Staff</p>
                         <p class="text-lg font-bold text-slate-800" id="statTotal">25</p>
                     </div>
                     <div class="bg-amber-50 p-2.5 rounded-lg border border-amber-100">
@@ -213,16 +213,16 @@
     <script>
         const HIGH_PCT_THRESHOLD = 20;
 
-        // Exact 25 Staff & 2027 Leave Spells from Accounts Leave Planner 2027.xlsx
+        // Verified 25 Staff & Leave Spells (Internal ISO YYYY-MM-DD for accurate date math, displayed as DD-MM-YYYY)
         const INITIAL_STAFF_2027 = [
             { id: 1, no: "25025 S", rank: "Gp Capt", name: "Arun Sharma", section: "All Sections", leaves: [] },
             { id: 2, no: "795203 A", rank: "WO", name: "RR Singh", section: "All Sections", leaves: [["2027-01-15","2027-01-30"],["2027-04-01","2027-04-15"],["2027-08-01","2027-08-15"],["2027-12-01","2027-12-15"]] },
             { id: 3, no: "902076 G", rank: "JWO", name: "Manoj Kumar", section: "EAS", leaves: [] },
             { id: 4, no: "905130 R", rank: "JWO", name: "BK Singh", section: "Budget", leaves: [["2027-03-06","2027-03-24"],["2027-06-05","2027-06-23"],["2027-10-15","2027-11-10"]] },
-            { id: 5, no: "919066 B", rank: "Sgt", name: "S Aggarwal", section: "NPF", leaves: [["2027-06-14","2027-07-16"],["2027-10-25","2027-11-12"],["2027-12-20","2027-12-31"]] },
+            { id: 5, no: "919066 B", rank: "Sgt", name: "S Aggarwal", section: "NPF", leaves: [["2027-06-14","2027-07-16"],["2027-10-25","2027-11-12"],["2027-12-20","2028-01-07"]] },
             { id: 6, no: "935752 A", rank: "Sgt", name: "MR Prajapati", section: "NPF", leaves: [["2027-01-10","2027-01-30"],["2027-05-15","2027-06-13"],["2027-09-15","2027-10-15"]] },
             { id: 7, no: "920215 F", rank: "Sgt", name: "Narendra Singh", section: "EAS", leaves: [["2027-02-01","2027-02-15"],["2027-05-15","2027-07-15"],["2027-10-01","2027-10-30"]] },
-            { id: 8, no: "936234 L", rank: "Sgt", name: "KR Singh", section: "EAS", leaves: [["2027-03-29","2027-04-16"],["2027-08-02","2027-08-20"],["2027-12-13","2027-12-31"]] },
+            { id: 8, no: "936234 L", rank: "Sgt", name: "KR Singh", section: "EAS", leaves: [["2027-03-29","2027-04-16"],["2027-08-02","2027-08-20"],["2027-12-13","2028-01-03"]] },
             { id: 9, no: "948982 L", rank: "Sgt", name: "Ayush Kumar", section: "EAS", leaves: [["2027-03-08","2027-03-19"],["2027-08-30","2027-09-10"],["2027-11-01","2027-11-19"]] },
             { id: 10, no: "961447 N", rank: "Sgt", name: "Jithin MV", section: "EAS", leaves: [["2027-01-01","2027-01-30"],["2027-09-06","2027-09-30"],["2027-12-19","2027-12-31"]] },
             { id: 11, no: "1008595 H", rank: "Cpl", name: "Ankur Kumar", section: "EAS", leaves: [["2027-04-01","2027-05-02"],["2027-07-16","2027-08-01"],["2027-10-15","2027-11-07"]] },
@@ -242,7 +242,7 @@
             { id: 25, no: "", rank: "UDC", name: "Kailas RajBhoj", section: "Pay Accts", leaves: [] }
         ];
 
-        const STORAGE_KEY = 'accounts_leave_2027_roster_v1';
+        const STORAGE_KEY = 'accounts_leave_2027_verified_v2';
         const URL_KEY = 'accounts_leave_2027_script_url';
 
         let staffData = JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -251,6 +251,14 @@
         }
 
         let scriptUrl = localStorage.getItem(URL_KEY) || '';
+
+        // Convert YYYY-MM-DD -> DD-MM-YYYY for display
+        function formatDDMMYYYY(isoDate) {
+            if (!isoDate || typeof isoDate !== 'string') return '';
+            const parts = isoDate.split('-');
+            if (parts.length !== 3) return isoDate;
+            return `${parts[2]}-${parts[1]}-${parts[0]}`;
+        }
 
         window.onload = () => {
             document.getElementById('scriptUrlInput').value = scriptUrl;
@@ -295,7 +303,7 @@
             return (person.leaves || []).reduce((sum, sp) => sum + spellDays(sp[0], sp[1]), 0);
         }
 
-        // --- MANAGE STAFF ---
+        // --- MANAGE STAFF (ADD / DELETE WITH AUTO-RECALC & AUTO-SYNC) ---
         function populateStaffDropdown() {
             const sel = document.getElementById('staffSelect');
             const prev = sel.value;
@@ -333,7 +341,7 @@
         function deleteStaff(id) {
             const person = staffData.find(s => String(s.id) === String(id));
             if (!person) return;
-            if (!confirm(`Delete ${person.rank} ${person.name} from the roster?`)) return;
+            if (!confirm(`Delete ${person.rank} ${person.name}? Percentages and Google Sheet will update automatically.`)) return;
             staffData = staffData.filter(s => String(s.id) !== String(id));
             refreshAll();
             pushToSheet();
@@ -398,7 +406,8 @@
         function removeLeaveSpell(staffId, spellIdx) {
             const person = staffData.find(s => String(s.id) === String(staffId));
             if (!person || !person.leaves) return;
-            if (!confirm(`Remove spell ${person.leaves[spellIdx][0]} → ${person.leaves[spellIdx][1]}?`)) return;
+            const sp = person.leaves[spellIdx];
+            if (!confirm(`Remove spell ${formatDDMMYYYY(sp[0])} to ${formatDDMMYYYY(sp[1])}?`)) return;
             person.leaves.splice(spellIdx, 1);
             refreshAll();
             pushToSheet();
@@ -425,7 +434,7 @@
                 const spellsHtml = (s.leaves && s.leaves.length > 0)
                     ? s.leaves.map((sp, i) => `
                         <span class="inline-flex items-center gap-1.5 text-xs bg-blue-50 text-blue-800 border border-blue-200 px-2 py-1 rounded-md mr-1.5 mb-1">
-                            ${sp[0]} → ${sp[1]} <b>(${spellDays(sp[0], sp[1])}d)</b>
+                            ${formatDDMMYYYY(sp[0])} to ${formatDDMMYYYY(sp[1])} <b>(${spellDays(sp[0], sp[1])}d)</b>
                             <button onclick="removeLeaveSpell(${s.id}, ${i})" class="text-red-500 font-bold ml-0.5" title="Remove spell">×</button>
                         </span>
                     `).join('')
@@ -462,7 +471,9 @@
             let dailyHtml = '';
 
             for (let d = 1; d <= daysInMonth; d++) {
-                const dateStr = `${year}-${month}-${String(d).padStart(2, '0')}`;
+                const dayStr = String(d).padStart(2, '0');
+                const dateStr = `${year}-${month}-${dayStr}`;
+                const displayDate = `${dayStr}-${month}-${year}`;
                 const abs = absentOnDate(dateStr);
                 const pct = total > 0 ? Math.round((abs.length / total) * 1000) / 10 : 0;
                 if (abs.length > peakCount) peakCount = abs.length;
@@ -474,7 +485,7 @@
                 dailyHtml += `
                 <div class="p-2 rounded-lg border ${isHigh ? 'border-red-200 bg-red-50/50' : 'border-slate-100 bg-slate-50'} text-xs">
                     <div class="flex justify-between items-center mb-1">
-                        <span class="font-semibold text-slate-700">${dateStr}</span>
+                        <span class="font-semibold text-slate-700">${displayDate}</span>
                         <span class="font-bold ${isHigh ? 'text-red-600' : 'text-slate-700'}">
                             Absent: ${abs.length}/${total} (${pct}%) ${isHigh ? '• HIGH ALERT' : ''}
                         </span>
@@ -500,7 +511,6 @@
             }
             document.getElementById('dailyBreakdown').innerHTML = dailyHtml;
 
-            // All months grid
             const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
             let gridHtml = '';
             for (let m = 1; m <= 12; m++) {
